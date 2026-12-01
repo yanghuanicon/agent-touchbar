@@ -81,15 +81,14 @@ void ATBDismissSystemModalTouchBar(NSTouchBar *touchBar) {
     }
 }
 
-static BOOL ATBIsNodeCodexCLI(pid_t pid) {
+static BOOL ATBProcArgsContain(pid_t pid, const char *needle) {
     int mib[3] = {CTL_KERN, KERN_PROCARGS2, pid};
-    char buf[2048];
+    char buf[4096];
     size_t size = sizeof(buf) - 1;
     if (sysctl(mib, 3, buf, &size, NULL, 0) != 0 || size <= sizeof(int)) {
         return NO;
     }
     buf[size] = '\0';
-    // 在参数块内搜索 "bin/codex"（跳过开头 4 字节 argc，把中间 NUL 替换为空格方便查找）
     for (size_t i = sizeof(int); i < size; i++) {
         if (buf[i] == '\0') buf[i] = ' ';
     }
@@ -97,7 +96,19 @@ static BOOL ATBIsNodeCodexCLI(pid_t pid) {
     if (strstr(args, "ChatGPT for Chrome") != NULL || strstr(args, "chrome-extension") != NULL) {
         return NO;
     }
-    return strstr(args, "bin/codex") != NULL;
+    return strstr(args, needle) != NULL;
+}
+
+static BOOL ATBIsClaudeVersionBinary(pid_t pid, const char *nameBuf) {
+    // Claude Code 2.x 原生二进制名为版本号（如 "2.1.321"），路径为 ~/.local/share/claude/versions/<ver>
+    if (nameBuf[0] < '0' || nameBuf[0] > '9') {
+        return NO;
+    }
+    char pathBuf[PROC_PIDPATHINFO_MAXSIZE];
+    if (proc_pidpath(pid, pathBuf, (uint32_t)sizeof(pathBuf)) <= 0) {
+        return NO;
+    }
+    return strstr(pathBuf, "/claude/versions/") != NULL || strstr(pathBuf, "/claude-code/") != NULL;
 }
 
 void ATBCountAgentProcesses(int *claudeCount, int *agyCount, int *antigravityAppCount, int *codexCount) {
@@ -116,7 +127,7 @@ void ATBCountAgentProcesses(int *claudeCount, int *agyCount, int *antigravityApp
                 if (pid <= 0) continue;
                 int len = proc_name(pid, nameBuf, (uint32_t)sizeof(nameBuf));
                 if (len <= 0) continue;
-                if (strcmp(nameBuf, "claude") == 0) {
+                if (strcmp(nameBuf, "claude") == 0 || ATBIsClaudeVersionBinary(pid, nameBuf)) {
                     cClaude++;
                 } else if (strcmp(nameBuf, "agy") == 0) {
                     cAgy++;
@@ -125,8 +136,10 @@ void ATBCountAgentProcesses(int *claudeCount, int *agyCount, int *antigravityApp
                 } else if (strcmp(nameBuf, "codex") == 0) {
                     cCodex++;
                 } else if (strcmp(nameBuf, "node") == 0) {
-                    if (ATBIsNodeCodexCLI(pid)) {
+                    if (ATBProcArgsContain(pid, "bin/codex")) {
                         cCodex++;
+                    } else if (ATBProcArgsContain(pid, "bin/claude") || ATBProcArgsContain(pid, "claude-code")) {
+                        cClaude++;
                     }
                 }
             }
