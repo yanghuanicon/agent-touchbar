@@ -2,6 +2,12 @@
 
 专为带物理 **Touch Bar（触控栏）** 的 MacBook Pro 打造的原生 Swift 轻量级伴侣应用，在键盘 Touch Bar 与顶部菜单栏实时展示 **Claude Code**、**Antigravity (`agy`)**、**Codex** 三个 AI 编程智能体的专属像素小人动画、运行状态与实时剩余额度。
 
+<p align="center">
+  <img src="assets/demo.gif" width="340" alt="AgentTouchBar 实机演示" />
+  <br />
+  <sub>实机演示（<a href="assets/demo.mp4">查看 1080p 带配乐高清视频</a>）</sub>
+</p>
+
 ## 亮点特性
 
 - **三个专属 14×14 品牌像素小人**：
