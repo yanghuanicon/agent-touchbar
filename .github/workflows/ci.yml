@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    name: Build Universal macOS App
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint shell and Python scripts
+        run: |
+          bash -n build.sh Scripts/*.sh
+          python3 -c "import ast, glob; [ast.parse(open(p, encoding='utf-8').read(), p) for p in glob.glob('Scripts/*.py')]"
+
+      - name: Build Universal Binary (arm64 + x86_64)
+        run: bash build.sh --zip
+
+      - name: Verify Universal Binary architectures
+        run: |
+          lipo -info build/AgentTouchBar.app/Contents/MacOS/AgentTouchBar
+          lipo build/AgentTouchBar.app/Contents/MacOS/AgentTouchBar -verify_arch arm64 x86_64
+          ls -lh build/*.zip build/*.sha256
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgentTouchBar-macos-universal
+          path: |
+            build/AgentTouchBar-*.zip
+            build/AgentTouchBar-*.sha256
+          retention-days: 14
