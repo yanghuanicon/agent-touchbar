@@ -1,71 +1,116 @@
 # AgentTouchBar
 
-专为带物理 **Touch Bar（触控栏）** 的 MacBook Pro 打造的原生 Swift 轻量级伴侣应用，在键盘 Touch Bar 与顶部菜单栏实时展示 **Claude Code**、**Antigravity (`agy`)**、**Codex** 三个 AI 编程智能体的专属像素小人动画、运行状态与实时剩余额度。
-
 <p align="center">
-  <img src="assets/demo.gif" width="340" alt="AgentTouchBar 实机演示" />
-  <br />
-  <sub>实机演示（<a href="assets/demo.mp4">查看 1080p 带配乐高清视频</a>）</sub>
+  <strong>Native macOS Touch Bar &amp; Menu Bar pixel companion for OpenAI Codex, Claude Code, and Antigravity.</strong>
 </p>
 
-## 亮点特性
+<p align="center">
+  <a href="https://github.com/yanghuanicon/agent-touchbar/actions/workflows/ci.yml"><img src="https://github.com/yanghuanicon/agent-touchbar/actions/workflows/ci.yml/badge.svg" alt="Build Status" /></a>
+  <a href="https://github.com/yanghuanicon/agent-touchbar/releases/latest"><img src="https://img.shields.io/github/v/release/yanghuanicon/agent-touchbar?color=2ea043" alt="Latest Release" /></a>
+  <img src="https://img.shields.io/badge/macOS-13%2B%20(Universal)-000000?logo=apple" alt="macOS 13+ Universal" />
+  <img src="https://img.shields.io/badge/Swift%20%2B%20Obj--C-~23%20MB%20RAM-F05138?logo=swift&logoColor=white" alt="Native Swift ~23 MB RAM" />
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/yanghuanicon/agent-touchbar" alt="MIT License" /></a>
+</p>
 
-- **三个专属 14×14 品牌像素小人**：
-  - **Claude**：立体暖橘 Clawd 小蟹（空闲飘 `z` 打盹 / 工作中轻快迈步 / 待确认举手闪 `!`）
-  - **Antigravity**：蓝紫太空小猫（荧光青护目镜微光扫动 / 尾巴尖轻摆 / 偶尔眨眼）
-  - **Codex**：OpenAI 翡翠绿 `>_` 终端代码小机器人（屏幕终端光标优雅闪烁 / 小脚交替迈步）
-- **左右分区独立舞台，零遮挡**：
-  - 左侧专属暗色小窝舞台：工作时小人在小窝内平滑左右漫步、碰壁转身，空闲时平滑归位居中乖巧待机；
-  - 右侧独立信息区：名称 + 呼吸状态灯 + 迷你额度进度条（剩余 `< 45%` 变琥珀黄，`< 20%` 变警示红）+ 剩余百分比。
-- **三家实时状态 & 真实剩余额度（零额外 Token、零高危 Cookie）**：
-  - **Claude Code**：通过官方 `statusLine` 与生命周期 Hooks 同步 `5h` / `7d` 剩余额度、重置时间与运行状态；
-  - **Antigravity**：通过官方 `statusLine` 与非拦截型 Hooks（`SessionStart`/`PreInvocation`/`PostToolUse`/`PostInvocation`/`Stop`）同步 `5h` / `7d` 剩余额度与状态；
-  - **Codex**：按 `mtime` 缓存读取本地 `~/.codex/sessions/` 最新会话内的 `rate_limits` 额度与活跃状态。
-- **原生极致轻量**：
-  - 纯 Swift + Objective-C 原生编译，无 Electron，内存仅约 **~23 MB**；
-  - 采用 macOS 原生 `libproc` 进程内扫描（**0 子进程**）、`CGImage` 像素帧预缓存、脏检查按需重绘与自适应帧率（工作中 10 FPS / 全空闲 1 FPS / 收起或息屏 0 FPS 休眠）。
+<p align="center">
+  English | <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-## 环境要求
+<p align="center">
+  <img src="assets/demo.gif" width="420" alt="AgentTouchBar live demo on a MacBook Pro Touch Bar" />
+  <br />
+  <sub>Real hardware demo (<a href="assets/demo.mp4">watch 1080p video with audio</a>)</sub>
+</p>
 
-- 带物理 Touch Bar 的 MacBook Pro（2016–2022 款）
-- macOS 13+
-- Xcode Command Line Tools（`xcode-select --install`）
+---
 
-## 快速安装
+**AgentTouchBar** brings your AI coding agents onto the physical MacBook Pro **Touch Bar** and **Menu Bar** with handcrafted 14×14 animated pixel sprites, live activity states (`working` / `waiting` / `idle` / `offline`), and real-time remaining rate-limit quotas — built in pure **Swift + Objective-C** with **zero Electron**, **zero extra API tokens**, and **zero browser cookie scraping**.
+
+> Don't have a Touch Bar Mac? AgentTouchBar automatically falls back to a lightweight **Menu Bar** monitor so you can still track Codex, Claude Code, and Antigravity at a glance.
+
+## Features
+
+- **Three Handcrafted 14×14 Pixel Companions**
+  - **OpenAI Codex**: Emerald-green `>_` terminal bot with a blinking console cursor and alternating walk cycle.
+  - **Claude Code**: Warm-orange Clawd crab that naps with floating `z`s when idle, walks briskly while working, and raises a `!` alert when waiting for confirmation.
+  - **Antigravity (`agy`)**: Indigo space cat with a scanning cyan visor, gentle tail wag, and occasional blink.
+- **Clean Split-Stage Touch Bar Cards (Zero Overlap)**
+  - **Left stage**: Dedicated dark habitat where each sprite paces smoothly while working and returns to center when idle.
+  - **Right telemetry panel**: Agent name, breathing status dot, color-coded remaining quota bar (amber `< 45%`, red `< 20%`), and remaining percentage.
+- **Real-Time Status & Quotas — Zero Extra Tokens, Zero Risky Cookies**
+  - **OpenAI Codex** *(works out of the box)*: Scans `~/.codex/sessions/*.jsonl` using directory throttling and `mtime` caching to read the latest `rate_limits` and activity state.
+  - **Claude Code**: Integrates cleanly with official `statusLine` and lifecycle hooks to reflect `5h` / `7d` remaining quotas, reset times, and active tool state.
+  - **Antigravity**: Integrates with official `statusLine` and non-blocking hooks (`SessionStart`, `PreInvocation`, `PostToolUse`, `PostInvocation`, `Stop`).
+- **Native & Ultra-Lightweight**
+  - Pure Swift + Objective-C universal binary (`arm64` + `x86_64`), **~23 MB** memory footprint.
+  - In-process `libproc` process detection (**0 spawned subprocesses**), pre-cached `CGImage` sprite frames, dirty-checked redraws, and adaptive frame rates (**10 FPS** working / **1 FPS** idle / **0 FPS** when dismissed or screen asleep).
+
+## How Data Collection Works
+
+| Agent | Process Detection | Live State | Remaining Quota | Extra Setup |
+| --- | --- | --- | --- | --- |
+| **OpenAI Codex** | `libproc` (`codex` / `bin/codex`) | Latest session `mtime` | Local `~/.codex/sessions/*.jsonl` `rate_limits` | None (works out of the box) |
+| **Claude Code** | `libproc` (`claude` & 2.x versioned binary) | Lifecycle hooks + project `mtime` fallback | Official `statusLine` cache (`5h` / `7d`) | Optional `install-hooks.py` |
+| **Antigravity** | `libproc` (`agy` / `Antigravity`) | Non-blocking hooks + brain/session `mtime` | Official `statusLine` cache (`5h` / `7d`) | Optional `install-hooks.py` |
+
+## Requirements
+
+- **macOS 13 (Ventura) or later** (Universal Binary: supports both Intel & Apple Silicon M1/M2 MacBook Pros with Touch Bar, plus Menu Bar-only mode on any Mac)
+- If building from source: Xcode Command Line Tools (`xcode-select --install`)
+
+## Installation
+
+### Option 1: Download Prebuilt App (Recommended)
+
+1. Download the latest `AgentTouchBar-v*-macos-universal.zip` from [GitHub Releases](https://github.com/yanghuanicon/agent-touchbar/releases/latest).
+2. Unzip and move `AgentTouchBar.app` into `/Applications`.
+3. Because the app is ad-hoc signed (not Apple-notarized), clear the quarantine attribute on first launch:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/AgentTouchBar.app
+   open /Applications/AgentTouchBar.app
+   ```
+4. *(Optional, for Claude Code & Antigravity hooks — Codex needs no setup)* Run the bundled hook installer (automatically backs up existing config files before editing):
+   ```bash
+   python3 /Applications/AgentTouchBar.app/Contents/Resources/Scripts/install-hooks.py
+   ```
+
+### Option 2: Build from Source
 
 ```bash
 git clone https://github.com/yanghuanicon/agent-touchbar.git
 cd agent-touchbar
 
-# 1. 编译并打包为 AgentTouchBar.app
+# 1. Build a Universal Binary (arm64 + x86_64) into build/AgentTouchBar.app
+#    Pass --native for a faster single-architecture local build
 bash build.sh
 
-# 2. 安装到「应用程序」
+# 2. Install into /Applications
 cp -R build/AgentTouchBar.app /Applications/AgentTouchBar.app
 
-# 3. 无损接入本地状态与额度采集钩子（自动备份原配置）
+# 3. (Optional) Install lossless local hooks for Claude Code & Antigravity
 python3 Scripts/install-hooks.py
 
-# 4. 启动应用
+# 4. Launch
 open /Applications/AgentTouchBar.app
 ```
 
-## 常用操作
+## Usage & Controls
 
-- **收起 / 展开 Touch Bar**：点 Touch Bar 左上角 `✕` 可切回普通触控栏；点右侧 Control Strip 的三小只彩色像素图标随时展开。
-- **点击任意小人卡片**：小人原地开心跳一下，并自动切回对应终端/应用窗口。
-- **顶部菜单栏图标**：
-  - 查看三家完整 `5h` / `7d` 剩余额度、模型名与精确重置时间
-  - 一键切换 **演示模式**（预览三只小人全部动画）
-  - 一键开关 **开机自动启动**
-- **无损卸载钩子与开机自启**：
+- **Collapse / Expand Touch Bar**: Tap `✕` on the left of the Touch Bar to switch back to the system strip; tap the colorful 3-sprite icon in the Control Strip on the right to bring AgentTouchBar back anytime.
+- **Tap Any Agent Card**: The sprite performs a celebratory jump and focuses your terminal or IDE window (supports Kero, Antigravity, iTerm2, Warp, Ghostty, Terminal, and VS Code).
+- **Menu Bar Control Center**:
+  - View full `5h` / `7d` remaining quotas, active model/tool, and exact reset times
+  - Toggle **Demo Mode** to preview all pixel animations
+  - Toggle **Launch at Login**
+  - Manually refresh or dismiss/present the Touch Bar
+- **Clean Uninstall (Hooks & LaunchAgent)**:
   ```bash
   python3 Scripts/uninstall-hooks.py
   ```
 
-## 录制演示模式（可选）
+## Demo / Recording Override Mode (Optional)
 
-如需临时展示指定额度或工作动画（不修改真实数据），可创建 `~/.agent-touchbar/override.json`：
+To showcase specific states or quota levels without modifying real agent data, create `~/.agent-touchbar/override.json`:
 
 ```json
 {
@@ -75,7 +120,18 @@ open /Applications/AgentTouchBar.app
 }
 ```
 
-删除该文件或在菜单栏点击「恢复真实数据」即可 2 秒内热恢复真实状态。
+Delete the file or click **Restore Real Data** in the Menu Bar to resume live monitoring within 2 seconds.
+
+## Privacy & Security
+
+- **100% local execution**: Zero network requests, zero analytics, zero telemetry.
+- **Zero extra API cost**: Never calls OpenAI, Anthropic, or Google endpoints on your behalf.
+- **Zero browser cookie extraction**: Reads only local CLI session files and official local hook/statusLine outputs.
+- **Reversible hook setup**: `Scripts/install-hooks.py` creates timestamped backups before touching any config file, and `Scripts/uninstall-hooks.py` cleanly removes all injected snippets and LaunchAgents.
+
+## Contributing
+
+Bug reports, ideas (such as supporting additional coding agents or customizing terminal focus targets), and pull requests are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for local build instructions and code structure.
 
 ## License
 
